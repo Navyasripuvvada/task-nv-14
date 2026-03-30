@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders</title>
+    <style>
+        body{
+            background-color: rgb(223, 220, 220);
+        }
+        h1{
+            text-align: center;
+            color: brown;
+            margin: 20px;
+        }
+        #orders{
+            display: grid;
+            grid-template-columns:1fr 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            justify-content: center;
+            
+        }
+        .card{
+            border: 1px solid gray;
+            display: flex;
+            flex-direction:column;
+            align-items:center ;
+            justify-content: center;
+
+        }
+        .card:hover{
+            box-shadow: 1px 1px 1px 1px gray;
+            border: none;
+        }
+        .card img {
+            height: 120px;
+            object-fit: contain;
+        }
+        .card p{
+            color: green;
+        }
+        .card h3{
+            color: brown;
+        }
+    </style>
+</head>
+<body>
+    <h1>Your Orders</h1>
+    <div id="orders"></div>
+    <script>
+        let div=document.getElementById("orders")
+        let orders=JSON.parse(localStorage.getItem("orders"))||[]
+        if (!Array.isArray(orders)) {
+            orders = [orders];
+        }
+
+        if(orders.length===0){
+            div.innerText="Your Cart Is Empty !"
+        }
+        else{
+            fetch("https://fakestoreapi.com/products")
+            .then(response=>response.json())
+            .then(products=>{
+                orders.forEach(order => {
+                    for(let id in order) {
+                       let product=products.find(p => p.id == id)
+                           if(product) {
+                                div.innerHTML += `
+                                    <div class="card">
+                                        <h3>${product.title}</h3>
+                                        <img src="${product.image}" width="100">
+                                        <p>Price: $${product.price}</p>
+                                        <p>Quantity: ${order[id]}</p>
+                                    </div>
+                                `;
+                           }
+                        }
+                       
+                    })
+                });
+            }
+              
+             
+            
+        
+        
+       
+    </script>
+
+</body>
+</html>

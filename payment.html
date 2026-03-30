@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment</title>
+    <style>
+        body{
+            background-color:  #fafafa;
+        }
+       .paymentcontainer{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        flex-direction: column;
+        }
+        .inner{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            height: 300px;
+            width:300px;
+            box-shadow: 1px 1px 1px 1px gray;
+        }
+       #paynow {
+        background-color: #2563eb;
+        color: white;
+        border:none;
+        height: 35px;
+        width:80px;
+        border-radius:10px;
+        }
+        #paynow:hover{
+          background-color: #0638a3;  
+        }
+        h2{
+            color: green;
+        }
+        h3{
+            color:#374151
+        }
+        #status{
+            color:green;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        h6{
+            font-size: 16px;
+        }
+        a{
+            text-decoration: none;
+            color: purple;
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="paymentcontainer">
+        <div class="inner">
+            <h2>Payment Page</h2>
+            <h3 id="total"></h3>
+
+            <button id="paynow">Pay Now</button>
+            <p id="status"></p>
+        </div>
+
+        <h6>click here to view your  <a href="order.html">orders!</a></h6>
+     </div>
+    <script>
+        
+        let total= document.getElementById("total")
+        let status=document.getElementById("status")
+        let payNow = document.getElementById("paynow");
+        let cart=JSON.parse(localStorage.getItem("cart"))||[]
+        fetch("https://fakestoreapi.com/products")
+        .then(response=>response.json())
+        .then(products=>{
+            let grandTotal=0
+            for(let id in cart){
+                let product=products.find(p=>p.id==id)
+          
+
+                if (product) {
+                    grandTotal += product.price * cart[id];
+                }
+            }
+            total.innerText=`GrandTotal=${grandTotal.toFixed(2)}`
+             })
+            payNow.addEventListener("click",()=>{
+                  status.innerText="Proceesing......!"
+           
+            setTimeout(()=>{
+                let cart=JSON.parse(localStorage.getItem("cart"))||{};
+                let orders=JSON.parse(localStorage.getItem("orders"))||[]
+                if (!Array.isArray(orders)) {
+                    orders = [orders];
+                }
+                orders.push(cart);
+                localStorage.setItem("orders",JSON.stringify(orders))
+                status.innerText="Payment Successful";
+                localStorage.removeItem("cart");},2000
+            )
+        })
+         
+    </script>
+
+    
+</body>
+</html>

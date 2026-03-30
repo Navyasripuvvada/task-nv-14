@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>products</title>
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         body {
         font-family: Arial, sans-serif;
@@ -59,6 +60,18 @@
             justify-content:space-between;
             margin: 20px;
         }
+        .containerinner{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap:20px;
+        }
+        .fa-cart-shopping{
+            color: gray;
+        }
+        .fa-cart-shopping:hover{
+            color:rgb(82, 81, 81); 
+        }
         .btn {
         background: #2874f0;
         color: white;
@@ -81,12 +94,38 @@
             background:none;
             color: #ef4444 ;
         }
+        #addtocart{
+            height:30px;
+            width:80px;
+            background-color:#3f78d3;
+            border: none;
+            border-radius: 5px;
+             color:white;
+        }
+        #addtocart:hover{
+            background-color: #2d4e83 ;
+           
+        }
+        #increase,#decrease{
+            height:25px;
+            width:25px;
+            background-color:gray;
+            border:none;
+            color: white;
+        }
+        a{
+            list-style: none;
+        }
+       
     </style>
 </head>
 <body>
     <div class="container">
         <h2>Welcome, <span id="username"></span> 👋</h2>
-        <button onclick="logout()" class="btn">Logout</button>
+        <div class="containerinner">
+            <a href="cart.html"><i class="fa-solid fa-cart-shopping"></i></a>
+            <button onclick="logout()" class="btn">Logout</button>
+        </div>
     </div>
     <h2>Products</h2>
     <div id="products">
@@ -112,8 +151,8 @@
             document.getElementById("username").innerText = username;
         };
        let allProducts = [];
-        let skip = 0;
-        let limit = 6;
+       let skip = 0;
+       let limit = 6;
 
       fetch("https://fakestoreapi.com/products", {
             headers: {
@@ -138,10 +177,56 @@
                         <h3>${p.title}</h3>
                         <img src="${p.image}" width="100">
                         <p class="price">Price: $${p.price}</p>
+                        <div id="cart-${p.id}">
+                            <button onclick="addItem(${p.id})">Add to Cart</button>
+                        </div>
                     </div>
                 `;
+                updateCartUI(p.id);
             });
         }
+            let cart = JSON.parse(localStorage.getItem("cart")) || {};
+
+            function saveCart() {
+                localStorage.setItem("cart", JSON.stringify(cart));
+            }
+
+            window.addItem = function(id) {
+                cart[id] = 1;
+                saveCart(); 
+                updateCartUI(id);
+            };
+
+            window.increase = function(id) {
+                cart[id]++;
+                saveCart(); 
+                updateCartUI(id);
+            };
+
+            window.decrease = function(id) {
+                cart[id]--;
+
+                if (cart[id] <= 0) {
+                    delete cart[id];
+                }
+
+                saveCart(); 
+                updateCartUI(id);
+            };
+         function updateCartUI(id) {
+                const div = document.getElementById(`cart-${id}`);
+                if (!div) return;
+
+                if (!cart[id]) {
+                    div.innerHTML = `<button onclick="addItem(${id})" id="addtocart">Add to Cart</button>`;
+                } else {
+                    div.innerHTML = `
+                        <button onclick="decrease(${id})" id="decrease">-</button>
+                        <span id="qty"> ${cart[id]} </span>
+                        <button onclick="increase(${id})" id="increase">+</button>
+                    `;
+                }
+            }
 
         function logout() {
             localStorage.removeItem("token");
@@ -162,6 +247,7 @@
                 displayProducts();
             }
         });
+       
     </script>
 </body>
 </html>

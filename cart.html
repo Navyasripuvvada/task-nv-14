@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart Page</title>
+    <style>
+       
+        #message{
+            text-align: center;
+            color: green;
+        }
+        .card h3 {
+            font-size: 14px;
+            height: 40px;
+            overflow: hidden;
+            color: #333;
+        }
+        .price {
+            color: green;
+            font-weight: bold;
+            margin: 10px 0;
+       
+        }
+       
+        .button{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+           
+        }
+        #payment{
+            border:none;
+            background-color: rgb(12, 139, 12);
+            color:white;
+            height: 35px;
+            width:170px;
+            border-radius: 10px;
+        }
+        #payment:hover{
+            background-color: rgb(6, 100, 6);
+        } 
+    </style>
+</head>
+<body>
+    <p id="message"></p>
+    <div id="cart"></div>
+    <div id="total"></div>
+    <script>
+        let cart=JSON.parse(localStorage.getItem(`cart`))||{}
+        let displaycart = document.getElementById("cart");
+        if (Object.keys(cart).length === 0){
+            document.getElementById("message").innerText="Your Cart Is Empty !"
+        }
+        else{
+            fetch("https://fakestoreapi.com/products")
+        .then(res => res.json())
+        .then(products => {
+            let grandTotal = 0;
+
+            for (let id in cart) {
+                let product = products.find(p => p.id == id);
+
+                if (product) {
+                    let qty = cart[id];
+                    let totalPrice=product.price*qty;
+                    grandTotal+=totalPrice;
+
+                    displaycart.innerHTML += `
+                        <div class="card" style="border:1px solid #ccc; margin:10px; padding:10px;">
+                            <h3>${product.title}</h3>
+                            <img src="${product.image}" width="100">
+                            <p>Price: $${product.price}</p>
+                            <p>Quantity: ${qty}</p>
+                            <p><b>Total: $${totalPrice.toFixed(2)}</b></p>
+                        </div>
+                    `;
+                    
+                    document.getElementById("total").innerHTML=`
+                    <div class="button">
+                         <h1>GrandTotal:${grandTotal.toFixed(2)}</h1>
+                         <button type="button" id="payment" onclick="">Proceed to payment</button></div>
+                    `
+                }
+            }
+            document.getElementById("payment").addEventListener("click",()=>{
+                window.location.href="payment.html"
+            })
+        });
+    }
+     
+    </script>
+</body>
+</html>
